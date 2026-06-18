@@ -1,4 +1,5 @@
 import { Database } from "lucide-react";
+import { StorageCleanupButton } from "@/components/settings/StorageCleanupButton";
 import { PLAN_LIMITS } from "@/lib/constants";
 import { requireUser } from "@/lib/permissions";
 import { getStorageUsage } from "@/lib/storage";
@@ -13,16 +14,17 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm uppercase tracking-[0.25em] text-cyan-200/70">Settings</p>
+        <p className="text-sm uppercase tracking-[0.25em] text-white/60">Settings</p>
         <h1 className="mt-2 text-4xl font-semibold text-white">Account and storage</h1>
       </div>
       <section className="glass rounded-lg p-6">
-        <Database className="text-cyan-200" />
+        <Database className="text-white" />
         <h2 className="mt-4 text-2xl font-semibold text-white">Storage usage</h2>
         <p className="mt-2 text-slate-400">{formatBytes(storage.totalBytes)} used of {formatBytes(limit)} on the Free plan.</p>
         <div className="mt-5 h-3 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-cyan-300" style={{ width: `${percent}%` }} />
+          <div className="h-full rounded-full bg-white" style={{ width: `${percent}%` }} />
         </div>
+        <StorageCleanupButton />
       </section>
       <section className="glass rounded-lg p-6">
         <h2 className="text-2xl font-semibold text-white">Account controls</h2>

@@ -13,9 +13,9 @@ export default async function AlbumDetailPage({ params }: { params: Promise<{ id
 
   return (
     <div>
-      <p className="text-sm uppercase tracking-[0.25em] text-cyan-200/70">Album</p>
+      <p className="text-sm uppercase tracking-[0.25em] text-white/60">Album</p>
       <h1 className="mt-2 text-4xl font-semibold text-white">{album.name}</h1>
-      <p className="mb-6 mt-3 max-w-2xl text-slate-400">{album.description ?? "A curated MemoryLine collection."}</p>
+      <p className="mb-6 mt-3 max-w-2xl text-slate-400">{album.description ?? "A curated Chroma collection."}</p>
       {photos.length ? <PhotoGrid photos={photos} /> : <EmptyState title="No photos in this album yet." text="Add memories from the library to start shaping this collection." />}
     </div>
   );

@@ -18,6 +18,9 @@ export async function GET(request: Request) {
     });
     return Response.json(data);
   } catch (error) {
-    return apiError(error);
+    const response = apiError(error);
+    if (response.status === 401 || response.status === 403) return response;
+    console.error("[photos:list] returning empty result after failure", error);
+    return Response.json({ photos: [], total: 0, page: 1, pageSize: 36 });
   }
 }

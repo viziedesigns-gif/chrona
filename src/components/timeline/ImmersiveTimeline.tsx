@@ -7,13 +7,13 @@ type Groups = { year: number; months: { month: number; photos: Parameters<typeof
 
 export function ImmersiveTimeline({ groups }: { groups: Groups }) {
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_30%_0%,rgba(34,211,238,0.2),transparent_32%),#03050b] text-white">
+    <main className="min-h-screen bg-black text-white">
       <header className="fixed left-0 right-0 top-0 z-30 flex items-center justify-between p-5">
-        <div className="font-semibold">MemoryLine</div>
+        <div className="font-semibold">Chroma</div>
         <ButtonLink href="/timeline" variant="secondary">Exit</ButtonLink>
       </header>
       <section className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-        <p className="text-sm uppercase tracking-[0.35em] text-cyan-200/80">Your Story</p>
+        <p className="text-sm uppercase tracking-[0.35em] text-white/70">Your Story</p>
         <h1 className="mt-4 text-5xl font-semibold md:text-7xl">From the beginning to now</h1>
         <p className="mt-6 text-slate-400">Scroll to begin.</p>
       </section>
@@ -23,7 +23,7 @@ export function ImmersiveTimeline({ groups }: { groups: Groups }) {
           {groups.map((group) => (
             <section key={group.year} className="space-y-8">
               <div className="sticky top-20 z-10 rounded-lg border border-white/10 bg-black/45 p-5 backdrop-blur">
-                <p className="text-sm uppercase tracking-[0.28em] text-cyan-200/70">Chapter</p>
+                <p className="text-sm uppercase tracking-[0.28em] text-white/60">Chapter</p>
                 <h2 className="text-5xl font-semibold">{group.year}</h2>
               </div>
               {group.months.map((month) => (

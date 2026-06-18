@@ -3,10 +3,10 @@ import { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const styles = {
-  primary: "bg-cyan-300 text-slate-950 hover:bg-cyan-200",
+  primary: "bg-white text-slate-950 hover:bg-zinc-200",
   secondary: "border border-white/15 bg-white/8 text-white hover:bg-white/12",
   ghost: "text-slate-300 hover:bg-white/10 hover:text-white",
-  danger: "border border-rose-400/40 bg-rose-500/10 text-rose-100 hover:bg-rose-500/20",
+  danger: "border border-white/25 bg-white/10 text-white hover:bg-white/15",
 };
 
 type Props = {

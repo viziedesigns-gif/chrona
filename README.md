@@ -1,6 +1,6 @@
-# MemoryLine
+# Chroma
 
-MemoryLine is a dark, image-first SaaS foundation for private photo uploads, albums, favorites, filtering, and immersive timelines.
+Chroma is a dark, image-first SaaS foundation for private photo uploads, albums, favorites, filtering, and immersive timelines.
 
 ## Stack
 
@@ -8,7 +8,7 @@ MemoryLine is a dark, image-first SaaS foundation for private photo uploads, alb
 - Auth.js credentials auth with Prisma adapter
 - Prisma with Hostinger MySQL
 - Cloudflare R2 through the S3-compatible AWS SDK
-- Sharp image processing and EXIF extraction
+- EXIF extraction, with image resizing reserved for a later worker-compatible deployment
 - Framer Motion and Lucide icons
 
 ## Setup
@@ -43,14 +43,18 @@ The GitHub repository root must contain `package.json`, `package-lock.json`, `ne
 Suggested build command:
 
 ```bash
-npm install && npx prisma generate && npm run build
+npm ci && npm run hostinger:build
 ```
+
+If Hostinger uses its default build settings, `npm run build` also runs Prisma Client generation and `prisma db push` before `next build`.
 
 Suggested start command:
 
 ```bash
-npm run start
+npm run hostinger:start
 ```
+
+The custom `server.js` reads `process.env.PORT` and falls back to `3000`, which helps Hostinger route traffic to the running Node app.
 
 ## Verification
 
@@ -63,6 +67,6 @@ npm run build
 ## MVP Notes
 
 - Photos are private by default and scoped to the authenticated user.
-- Uploads are backend-mediated: original, display WebP, and thumbnail WebP are written to R2.
+- Uploads are backend-mediated: original, display, and thumbnail objects are written to R2. On Hostinger, display/thumb currently mirror the original to avoid native Sharp runtime failures.
 - AI fields are reserved inside `Photo.metadata.ai`, but AI features are intentionally not implemented.
 - Billing is subscription-ready through plan constants and subscription models, but Stripe is intentionally not implemented yet.

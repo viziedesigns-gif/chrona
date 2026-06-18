@@ -1,6 +1,5 @@
 "use client";
 
-import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -15,19 +14,43 @@ export function LoginForm() {
   async function submit(formData: FormData) {
     setBusy(true);
     setError("");
-    const result = await signIn("credentials", {
-      email: formData.get("email"),
-      password: formData.get("password"),
-      redirect: false,
-      callbackUrl: params.get("callbackUrl") ?? "/dashboard",
-    });
-    setBusy(false);
-    if (result?.error) {
-      setError("Invalid email or password.");
-      return;
+    try {
+      const csrfResponse = await fetch("/api/auth/csrf");
+      if (!csrfResponse.ok) {
+        throw new Error("Unable to start sign in.");
+      }
+
+      const { csrfToken } = (await csrfResponse.json()) as { csrfToken: string };
+      const callbackUrl = params.get("callbackUrl") ?? "/settings";
+      const response = await fetch("/api/auth/callback/credentials", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          csrfToken,
+          email: String(formData.get("email") ?? ""),
+          password: String(formData.get("password") ?? ""),
+          callbackUrl,
+          json: "true",
+        }),
+      });
+
+      setBusy(false);
+      if (response.url.includes("/api/auth/error") || response.url.includes("error=CredentialsSignin")) {
+        setError("Invalid email or password.");
+        return;
+      }
+
+      if (!response.ok) {
+        setError("Sign in failed. Check your email and password, then try again.");
+        return;
+      }
+
+      router.push(callbackUrl);
+      router.refresh();
+    } catch {
+      setBusy(false);
+      setError("Sign in failed. Check your email and password, then try again.");
     }
-    router.push(result?.url ?? "/dashboard");
-    router.refresh();
   }
 
   return (
@@ -36,12 +59,13 @@ export function LoginForm() {
         <h1 className="text-2xl font-semibold text-white">Sign in</h1>
         <p className="mt-2 text-sm text-slate-400">Continue building your private timeline.</p>
       </div>
-      {error ? <p className="rounded-md border border-rose-400/30 bg-rose-500/10 p-3 text-sm text-rose-100">{error}</p> : null}
+      {params.get("registered") ? <p className="rounded-md border border-white/20 bg-white/10 p-3 text-sm text-white">Account created. Sign in to continue.</p> : null}
+      {error ? <p className="rounded-md border border-white/20 bg-white/10 p-3 text-sm text-white">{error}</p> : null}
       <input name="email" type="email" required placeholder="Email" className="focus-ring min-h-11 w-full rounded-md border border-white/10 bg-white/5 px-3 text-white placeholder:text-slate-500" />
       <input name="password" type="password" required placeholder="Password" className="focus-ring min-h-11 w-full rounded-md border border-white/10 bg-white/5 px-3 text-white placeholder:text-slate-500" />
       <Button type="submit" disabled={busy} className="w-full">{busy ? "Signing in..." : "Sign In"}</Button>
       <p className="text-center text-sm text-slate-400">
-        New here? <Link href="/register" className="text-cyan-200 hover:text-cyan-100">Create an account</Link>
+        New here? <Link href="/register" className="text-white hover:text-white">Create an account</Link>
       </p>
     </form>
   );

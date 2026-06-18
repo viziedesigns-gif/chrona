@@ -18,7 +18,7 @@ export default async function AdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm uppercase tracking-[0.25em] text-cyan-200/70">Admin</p>
+        <p className="text-sm uppercase tracking-[0.25em] text-white/60">Admin</p>
         <h1 className="mt-2 text-4xl font-semibold text-white">Platform control</h1>
       </div>
       <div className="grid gap-4 md:grid-cols-3">

@@ -25,7 +25,7 @@ export function FavoriteButton({ photoId, initial }: { photoId: string; initial:
       type="button"
       onClick={toggle}
       disabled={busy}
-      className={cn("focus-ring inline-flex size-9 items-center justify-center rounded-md bg-black/45 text-white backdrop-blur transition hover:bg-black/65", favorite && "text-rose-300")}
+      className={cn("focus-ring inline-flex size-9 items-center justify-center rounded-md bg-black/45 text-white backdrop-blur transition hover:bg-black/65", favorite && "text-white")}
       title={favorite ? "Remove favorite" : "Favorite"}
     >
       <Heart size={18} fill={favorite ? "currentColor" : "none"} />

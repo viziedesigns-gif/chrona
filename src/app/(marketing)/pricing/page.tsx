@@ -10,14 +10,14 @@ export default function PricingPage() {
   return (
     <main className="min-h-screen bg-[#05070d] px-5 py-16">
       <div className="mx-auto max-w-6xl">
-        <ButtonLink href="/" variant="ghost">MemoryLine</ButtonLink>
+        <ButtonLink href="/" variant="ghost">Chroma</ButtonLink>
         <h1 className="mt-10 text-5xl font-semibold text-white">Plans for every memory vault</h1>
         <p className="mt-4 text-slate-400">Billing is coming soon. Plan limits are included in code for the SaaS foundation.</p>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {plans.map((plan) => (
             <article key={plan.name} className="glass rounded-lg p-6">
               <h2 className="text-2xl font-semibold text-white">{plan.name}</h2>
-              <p className="mt-4 text-3xl text-cyan-200">{plan.price}</p>
+              <p className="mt-4 text-3xl text-white">{plan.price}</p>
               <p className="mt-4 text-sm text-slate-400">{plan.detail}</p>
             </article>
           ))}

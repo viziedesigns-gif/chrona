@@ -1,4 +1,4 @@
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 function env(name: string) {
@@ -38,6 +38,20 @@ export async function deleteFromR2(key: string) {
       Key: key,
     }),
   );
+}
+
+export async function getR2ObjectInfo(key: string) {
+  const response = await r2Client().send(
+    new HeadObjectCommand({
+      Bucket: env("R2_BUCKET_NAME"),
+      Key: key,
+    }),
+  );
+
+  return {
+    bytes: response.ContentLength ?? 0,
+    etag: response.ETag?.replaceAll('"', "") ?? null,
+  };
 }
 
 export async function getSignedReadUrl(key: string) {

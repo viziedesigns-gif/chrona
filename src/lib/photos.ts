@@ -1,7 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { createDisplayImage, createThumbnailImage, extractExifMetadata, fileToBuffer, getImageDimensions, safeFileName, validateImage } from "@/lib/image-processing";
-import { deleteFromR2, getPublicUrl, getSignedReadUrl, uploadToR2 } from "@/lib/r2";
+import { deleteFromR2, getPublicUrl, getR2ObjectInfo, getSignedReadUrl, uploadToR2 } from "@/lib/r2";
 import { updateStorageUsage } from "@/lib/storage";
 
 export type PhotoFilters = {
@@ -17,15 +16,21 @@ export type PhotoFilters = {
 };
 
 export async function createPhotoFromUpload(userId: string, file: File) {
+  const {
+    extractExifMetadata,
+    fileToBuffer,
+    getImageDimensions,
+    safeFileName,
+    validateImage,
+  } = await import("@/lib/image-processing");
+
   const validationError = validateImage(file);
   if (validationError) {
     throw new Error(validationError);
   }
 
   const original = await fileToBuffer(file);
-  const [display, thumbnail, dimensions, exif] = await Promise.all([
-    createDisplayImage(original),
-    createThumbnailImage(original),
+  const [dimensions, exif] = await Promise.all([
     getImageDimensions(original),
     extractExifMetadata(original),
   ]);
@@ -33,25 +38,20 @@ export async function createPhotoFromUpload(userId: string, file: File) {
   const photoId = crypto.randomUUID();
   const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
   const originalKey = `users/${userId}/photos/${photoId}/original.${extension}`;
-  const displayKey = `users/${userId}/photos/${photoId}/display.webp`;
-  const thumbnailKey = `users/${userId}/photos/${photoId}/thumb.webp`;
 
-  await Promise.all([
-    uploadToR2(originalKey, original, file.type),
-    uploadToR2(displayKey, display.buffer, display.contentType),
-    uploadToR2(thumbnailKey, thumbnail.buffer, thumbnail.contentType),
-  ]);
+  await uploadToR2(originalKey, original, file.type);
+  const originalUrl = getPublicUrl(originalKey);
 
   const photo = await prisma.photo.create({
     data: {
       id: photoId,
       userId,
       originalKey,
-      displayKey,
-      thumbnailKey,
-      originalUrl: getPublicUrl(originalKey),
-      displayUrl: getPublicUrl(displayKey),
-      thumbnailUrl: getPublicUrl(thumbnailKey),
+      displayKey: originalKey,
+      thumbnailKey: originalKey,
+      originalUrl,
+      displayUrl: originalUrl,
+      thumbnailUrl: originalUrl,
       filename: safeFileName(file.name),
       mimeType: file.type,
       fileSize: file.size,
@@ -65,6 +65,11 @@ export async function createPhotoFromUpload(userId: string, file: File) {
       cameraModel: exif.cameraModel,
       metadata: {
         exif: exif.raw,
+        storage: {
+          mode: "original-only",
+          originalBytes: original.byteLength,
+          optimizedBytes: 0,
+        },
         ai: {
           summary: null,
           objects: [],
@@ -79,7 +84,7 @@ export async function createPhotoFromUpload(userId: string, file: File) {
 
   await updateStorageUsage(userId, {
     originalBytes: original.byteLength,
-    optimizedBytes: display.bytes + thumbnail.bytes,
+    optimizedBytes: 0,
     photoCount: 1,
   });
 
@@ -95,6 +100,16 @@ export function photoInclude() {
 
 export async function attachPhotoUrls<T extends { displayKey: string; thumbnailKey: string; originalKey: string; displayUrl?: string | null; thumbnailUrl?: string | null; originalUrl?: string | null }>(photo: T) {
   if (photo.displayUrl && photo.thumbnailUrl) return photo;
+
+  if (photo.originalKey === photo.displayKey && photo.originalKey === photo.thumbnailKey) {
+    const url = photo.originalUrl ?? photo.displayUrl ?? photo.thumbnailUrl ?? (await getSignedReadUrl(photo.originalKey));
+    return {
+      ...photo,
+      originalUrl: url,
+      displayUrl: url,
+      thumbnailUrl: url,
+    };
+  }
 
   return {
     ...photo,
@@ -194,19 +209,105 @@ export async function toggleFavorite(userId: string, photoId: string) {
 
 export async function deletePhoto(userId: string, photoId: string) {
   const photo = await prisma.photo.findFirstOrThrow({ where: { id: photoId, userId } });
+  const uniqueKeys = [...new Set([photo.originalKey, photo.displayKey, photo.thumbnailKey])];
+  const objectSizes = await Promise.all(
+    uniqueKeys.map(async (key) => {
+      try {
+        return { key, bytes: (await getR2ObjectInfo(key)).bytes };
+      } catch {
+        return { key, bytes: key === photo.originalKey ? photo.fileSize : 0 };
+      }
+    }),
+  );
+  const originalBytes = objectSizes.find((object) => object.key === photo.originalKey)?.bytes ?? photo.fileSize;
+  const optimizedBytes = objectSizes
+    .filter((object) => object.key !== photo.originalKey)
+    .reduce((total, object) => total + object.bytes, 0);
 
-  await Promise.allSettled([
-    deleteFromR2(photo.originalKey),
-    deleteFromR2(photo.displayKey),
-    deleteFromR2(photo.thumbnailKey),
-  ]);
+  await Promise.allSettled(uniqueKeys.map(deleteFromR2));
 
   await prisma.photo.delete({ where: { id: photoId } });
   await updateStorageUsage(userId, {
-    originalBytes: -photo.fileSize,
-    optimizedBytes: 0,
+    originalBytes: -originalBytes,
+    optimizedBytes: -optimizedBytes,
     photoCount: -1,
   });
+}
+
+export async function consolidateDuplicatePhotoObjects(userId: string) {
+  const photos = (
+    await prisma.photo.findMany({
+      where: { userId },
+    })
+  ).filter(
+    (photo) =>
+      photo.displayKey !== photo.originalKey ||
+      photo.thumbnailKey !== photo.originalKey,
+  );
+
+  let photosConsolidated = 0;
+  let bytesReclaimed = 0;
+
+  for (const photo of photos) {
+    const keys = [...new Set([photo.originalKey, photo.displayKey, photo.thumbnailKey])];
+    if (keys.length === 1) continue;
+
+    try {
+      const entries = await Promise.all(
+        keys.map(async (key) => ({ key, ...(await getR2ObjectInfo(key)) })),
+      );
+      const original = entries.find((entry) => entry.key === photo.originalKey);
+      if (!original?.etag) continue;
+
+      const duplicates = entries.filter(
+        (entry) =>
+          entry.key !== photo.originalKey &&
+          entry.etag === original.etag &&
+          entry.bytes === original.bytes,
+      );
+      const duplicateKeys = new Set(duplicates.map((entry) => entry.key));
+      if (
+        (photo.displayKey !== photo.originalKey && !duplicateKeys.has(photo.displayKey)) ||
+        (photo.thumbnailKey !== photo.originalKey && !duplicateKeys.has(photo.thumbnailKey))
+      ) {
+        continue;
+      }
+
+      await Promise.all(duplicates.map((entry) => deleteFromR2(entry.key)));
+      const reclaimed = duplicates.reduce((total, entry) => total + entry.bytes, 0);
+      const originalUrl = getPublicUrl(photo.originalKey);
+
+      await prisma.photo.update({
+        where: { id: photo.id },
+        data: {
+          displayKey: photo.originalKey,
+          thumbnailKey: photo.originalKey,
+          displayUrl: originalUrl,
+          thumbnailUrl: originalUrl,
+          metadata: {
+            ...((photo.metadata as Prisma.JsonObject | null) ?? {}),
+            storage: {
+              mode: "original-only",
+              originalBytes: original.bytes,
+              optimizedBytes: 0,
+            },
+          },
+        },
+      });
+
+      await updateStorageUsage(userId, {
+        originalBytes: 0,
+        optimizedBytes: -reclaimed,
+        photoCount: 0,
+      });
+      photosConsolidated += 1;
+      bytesReclaimed += reclaimed;
+    } catch (error) {
+      console.error(`[storage:consolidate] skipped photo ${photo.id}`, error);
+    }
+  }
+
+  return { photosConsolidated, bytesReclaimed };
 }
 
 export async function getDashboardStats(userId: string) {

@@ -1,4 +1,4 @@
-export const APP_NAME = "MemoryLine";
+export const APP_NAME = "Chroma";
 
 export const ALLOWED_IMAGE_TYPES = [
   "image/jpeg",

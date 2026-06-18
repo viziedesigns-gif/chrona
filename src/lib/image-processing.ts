@@ -1,4 +1,3 @@
-import sharp from "sharp";
 import * as exifr from "exifr";
 import { ALLOWED_IMAGE_TYPES, MAX_UPLOAD_SIZE_BYTES, MAX_UPLOAD_SIZE_MB } from "@/lib/constants";
 
@@ -19,32 +18,20 @@ export function validateImage(file: File) {
   return null;
 }
 
-export async function getImageDimensions(buffer: Buffer) {
-  const metadata = await sharp(buffer).metadata();
+export async function getImageDimensions(_buffer: Buffer) {
+  void _buffer;
   return {
-    width: metadata.width ?? null,
-    height: metadata.height ?? null,
+    width: null,
+    height: null,
   };
 }
 
-export async function createDisplayImage(buffer: Buffer): Promise<ProcessedImage> {
-  const output = await sharp(buffer)
-    .rotate()
-    .resize({ width: 1800, withoutEnlargement: true })
-    .webp({ quality: 80 })
-    .toBuffer();
-
-  return { buffer: output, contentType: "image/webp", bytes: output.byteLength };
+export async function createDisplayImage(buffer: Buffer, contentType = "application/octet-stream"): Promise<ProcessedImage> {
+  return { buffer, contentType, bytes: buffer.byteLength };
 }
 
-export async function createThumbnailImage(buffer: Buffer): Promise<ProcessedImage> {
-  const output = await sharp(buffer)
-    .rotate()
-    .resize({ width: 500, height: 500, fit: "cover", withoutEnlargement: true })
-    .webp({ quality: 70 })
-    .toBuffer();
-
-  return { buffer: output, contentType: "image/webp", bytes: output.byteLength };
+export async function createThumbnailImage(buffer: Buffer, contentType = "application/octet-stream"): Promise<ProcessedImage> {
+  return { buffer, contentType, bytes: buffer.byteLength };
 }
 
 export async function extractExifMetadata(buffer: Buffer) {

@@ -7,7 +7,7 @@ export function Topbar({ name }: { name?: string | null }) {
     <header className="sticky top-0 z-20 border-b border-white/10 bg-[#05070d]/75 px-4 py-3 backdrop-blur md:px-8">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-cyan-200/70">Memory workspace</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-white/60">Memory workspace</p>
           <h1 className="text-lg font-semibold text-white">{name ? `Welcome back, ${name}` : "Welcome back"}</h1>
         </div>
         <div className="flex items-center gap-2">

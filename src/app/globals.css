@@ -1,15 +1,10 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
   --background: #05070d;
   --foreground: #eef4ff;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 body {
@@ -26,7 +21,7 @@ select {
 }
 
 ::selection {
-  background: rgba(45, 212, 191, 0.35);
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .glass {
@@ -41,5 +36,5 @@ select {
 }
 
 .focus-ring:focus-visible {
-  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.7);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.72);
 }

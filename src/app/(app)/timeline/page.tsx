@@ -6,13 +6,16 @@ import { requireUser } from "@/lib/permissions";
 
 export default async function TimelinePage() {
   const user = await requireUser();
-  const groups = await getTimelineGroups(user.id);
+  const groups = await getTimelineGroups(user.id).catch((error) => {
+    console.error("[timeline] returning empty result after photo query failure", error);
+    return [];
+  });
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm uppercase tracking-[0.25em] text-cyan-200/70">Timeline</p>
+          <p className="text-sm uppercase tracking-[0.25em] text-white/60">Timeline</p>
           <h1 className="mt-2 text-4xl font-semibold text-white">Year by year</h1>
         </div>
         <ButtonLink href="/timeline/immersive" variant="secondary">Open Immersive</ButtonLink>

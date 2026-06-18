@@ -32,7 +32,7 @@ export function PhotoCard({ photo }: { photo: PhotoCardPhoto }) {
         </div>
       </div>
       <div className="p-4">
-        <Link href={`/photos/${photo.id}`} className="focus-ring block truncate text-sm font-semibold text-white hover:text-cyan-200">
+        <Link href={`/photos/${photo.id}`} className="focus-ring block truncate text-sm font-semibold text-white hover:text-white">
           {photo.title || photo.filename}
         </Link>
         <div className="mt-2 flex items-center gap-2 text-xs text-slate-400">

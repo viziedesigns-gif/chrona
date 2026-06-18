@@ -56,11 +56,11 @@ export function PhotoUploadDropzone() {
 
   return (
     <div className="space-y-5">
-      <div {...getRootProps()} className={`glass cursor-pointer rounded-lg p-10 text-center transition ${isDragActive ? "ring-2 ring-cyan-300" : ""}`}>
+      <div {...getRootProps()} className={`glass cursor-pointer rounded-lg p-10 text-center transition ${isDragActive ? "ring-2 ring-white" : ""}`}>
         <input {...getInputProps()} />
-        <ImagePlus className="mx-auto text-cyan-200" size={42} />
+        <ImagePlus className="mx-auto text-white" size={42} />
         <h2 className="mt-4 text-2xl font-semibold text-white">Drop photos into your timeline</h2>
-        <p className="mt-2 text-sm text-slate-400">JPG, PNG, WebP, HEIC, and HEIF. Originals, display images, and thumbnails are created during upload.</p>
+        <p className="mt-2 text-sm text-slate-400">JPG, PNG, WebP, HEIC, and HEIF. Each photo is stored once to avoid duplicate storage charges.</p>
       </div>
 
       {items.length ? (
@@ -74,11 +74,11 @@ export function PhotoUploadDropzone() {
                     <p className="truncate text-sm font-medium text-white">{item.file.name}</p>
                     <p className="text-xs text-slate-500">{(item.file.size / 1024 / 1024).toFixed(2)} MB</p>
                   </div>
-                  {item.status === "uploading" ? <Loader2 className="animate-spin text-cyan-200" size={18} /> : null}
-                  {item.status === "done" ? <CheckCircle2 className="text-emerald-300" size={18} /> : null}
-                  {item.status === "error" ? <XCircle className="text-rose-300" size={18} /> : null}
+                  {item.status === "uploading" ? <Loader2 className="animate-spin text-white" size={18} /> : null}
+                  {item.status === "done" ? <CheckCircle2 className="text-white" size={18} /> : null}
+                  {item.status === "error" ? <XCircle className="text-white" size={18} /> : null}
                 </div>
-                {item.message ? <p className="px-3 pb-3 text-xs text-rose-200">{item.message}</p> : null}
+                {item.message ? <p className="px-3 pb-3 text-xs text-white/75">{item.message}</p> : null}
               </div>
             ))}
           </div>

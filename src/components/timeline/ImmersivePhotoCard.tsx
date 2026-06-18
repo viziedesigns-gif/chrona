@@ -19,7 +19,7 @@ export function ImmersivePhotoCard({ photo }: { photo: { id: string; title: stri
       {image ? <img src={image} alt={photo.title ?? photo.filename} className="absolute inset-0 h-full w-full object-cover" /> : null}
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />
       <Link href={`/photos/${photo.id}`} className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
-        <div className="flex items-center gap-2 text-sm text-cyan-100">
+        <div className="flex items-center gap-2 text-sm text-white">
           {photo.isFavorite ? <Heart size={16} fill="currentColor" /> : null}
           {formatDate(photo.dateTaken ?? photo.dateUploaded)}
         </div>

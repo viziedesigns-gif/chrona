@@ -15,13 +15,16 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     favorite: params.favorite as string,
     sort: params.sort as string,
     page: params.page as string,
+  }).catch((error) => {
+    console.error("[library] returning empty result after photo query failure", error);
+    return { photos: [], total: 0, page: 1, pageSize: 36 };
   });
 
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm uppercase tracking-[0.25em] text-cyan-200/70">Library</p>
+          <p className="text-sm uppercase tracking-[0.25em] text-white/60">Library</p>
           <h1 className="mt-2 text-4xl font-semibold text-white">All photos</h1>
         </div>
         <ButtonLink href="/upload">Upload Photos</ButtonLink>
