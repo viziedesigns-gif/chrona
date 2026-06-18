@@ -35,7 +35,7 @@ export function PhotoDetailPanel({ photo }: { photo: { id: string; title: string
   const dateValue = photo.dateTaken ? new Date(photo.dateTaken).toISOString().slice(0, 10) : "";
 
   return (
-    <form action={save} className="glass space-y-4 rounded-lg p-5">
+    <form action={save} className="glass space-y-4 rounded-lg p-4 sm:p-5">
       <label className="block">
         <span className="text-sm text-slate-300">Title</span>
         <input name="title" defaultValue={photo.title ?? ""} className="focus-ring mt-2 min-h-10 w-full rounded-md border border-white/10 bg-white/5 px-3 text-white" />
@@ -49,8 +49,8 @@ export function PhotoDetailPanel({ photo }: { photo: { id: string; title: string
         <input name="dateTaken" type="date" defaultValue={dateValue} className="focus-ring mt-2 min-h-10 w-full rounded-md border border-white/10 bg-white/5 px-3 text-white" />
       </label>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={busy}>Save Details</Button>
-        <Button type="button" variant="danger" onClick={remove} disabled={busy}>
+        <Button type="submit" disabled={busy} className="flex-1 sm:flex-none">Save Details</Button>
+        <Button type="button" variant="danger" onClick={remove} disabled={busy} className="flex-1 sm:flex-none">
           <Trash2 size={16} />
           Delete
         </Button>

@@ -18,18 +18,18 @@ export default async function AdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm uppercase tracking-[0.25em] text-white/60">Admin</p>
-        <h1 className="mt-2 text-4xl font-semibold text-white">Platform control</h1>
+        <p className="text-xs uppercase tracking-[0.22em] text-white/60 sm:text-sm sm:tracking-[0.25em]">Admin</p>
+        <h1 className="mt-2 text-3xl font-semibold text-white sm:text-4xl">Platform control</h1>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         <StatCard label="Users" value={users} icon={null} />
         <StatCard label="Photos" value={photos} icon={null} />
         <StatCard label="Storage" value={formatBytes(storage._sum.totalBytes ?? 0)} icon={null} />
       </div>
-      <section className="glass rounded-lg p-6">
+      <section className="glass rounded-lg p-4 sm:p-6">
         <h2 className="text-2xl font-semibold text-white">Recent signups</h2>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="min-w-[620px] w-full text-left text-sm">
             <thead className="text-slate-400"><tr><th className="py-2">Email</th><th>Name</th><th>Role</th><th>Created</th></tr></thead>
             <tbody>
               {recentUsers.map((item) => (

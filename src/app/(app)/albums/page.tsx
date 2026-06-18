@@ -12,8 +12,8 @@ export default async function AlbumsPage() {
     <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm uppercase tracking-[0.25em] text-white/60">Albums</p>
-          <h1 className="mt-2 text-4xl font-semibold text-white">Collections</h1>
+          <p className="text-xs uppercase tracking-[0.22em] text-white/60 sm:text-sm sm:tracking-[0.25em]">Albums</p>
+          <h1 className="mt-2 text-3xl font-semibold text-white sm:text-4xl">Collections</h1>
         </div>
         <form action="/api/albums" className="hidden" />
       </div>

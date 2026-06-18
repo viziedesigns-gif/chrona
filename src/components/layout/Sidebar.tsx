@@ -7,7 +7,7 @@ import { APP_NAME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const items = [
-  { href: "/settings", label: "Home", icon: Home },
+  { href: "/dashboard", label: "Home", icon: Home },
   { href: "/library", label: "Library", icon: Grid3X3 },
   { href: "/upload", label: "Upload", icon: Upload },
   { href: "/timeline", label: "Timeline", icon: Clock3 },
@@ -22,7 +22,7 @@ export function Sidebar() {
 
   return (
     <aside className="hidden min-h-screen w-72 border-r border-white/10 bg-[#060916]/90 p-5 lg:block">
-      <Link href="/settings" className="flex items-center gap-3">
+      <Link href="/dashboard" className="flex items-center gap-3">
         <span className="flex size-10 items-center justify-center rounded-md bg-white text-slate-950">
           <BarChart3 size={20} />
         </span>

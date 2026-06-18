@@ -22,12 +22,12 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm uppercase tracking-[0.25em] text-white/60">Library</p>
-          <h1 className="mt-2 text-4xl font-semibold text-white">All photos</h1>
+          <p className="text-xs uppercase tracking-[0.22em] text-white/60 sm:text-sm sm:tracking-[0.25em]">Library</p>
+          <h1 className="mt-2 text-3xl font-semibold text-white sm:text-4xl">All photos</h1>
         </div>
-        <ButtonLink href="/upload">Upload Photos</ButtonLink>
+        <ButtonLink href="/upload" className="w-full sm:w-auto">Upload Photos</ButtonLink>
       </div>
       <PhotoFilters searchParams={params} />
       {result.photos.length ? <PhotoGrid photos={result.photos} /> : <EmptyState title="No memories found." text="Try changing your filters or uploading more photos." action={<ButtonLink href="/upload">Upload Photos</ButtonLink>} />}

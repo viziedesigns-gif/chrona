@@ -56,10 +56,10 @@ export function PhotoUploadDropzone() {
 
   return (
     <div className="space-y-5">
-      <div {...getRootProps()} className={`glass cursor-pointer rounded-lg p-10 text-center transition ${isDragActive ? "ring-2 ring-white" : ""}`}>
+      <div {...getRootProps()} className={`glass cursor-pointer rounded-lg p-6 text-center transition sm:p-10 ${isDragActive ? "ring-2 ring-white" : ""}`}>
         <input {...getInputProps()} />
         <ImagePlus className="mx-auto text-white" size={42} />
-        <h2 className="mt-4 text-2xl font-semibold text-white">Drop photos into your timeline</h2>
+        <h2 className="mt-4 text-xl font-semibold text-white sm:text-2xl">Drop photos into your timeline</h2>
         <p className="mt-2 text-sm text-slate-400">JPG, PNG, WebP, HEIC, and HEIF. Each photo is stored once to avoid duplicate storage charges.</p>
       </div>
 
@@ -82,7 +82,7 @@ export function PhotoUploadDropzone() {
               </div>
             ))}
           </div>
-          <Button onClick={upload} disabled={busy || items.every((item) => item.status !== "ready")}>
+          <Button className="w-full sm:w-auto" onClick={upload} disabled={busy || items.every((item) => item.status !== "ready")}>
             {busy ? "Uploading..." : "Upload Photos"}
           </Button>
         </>
